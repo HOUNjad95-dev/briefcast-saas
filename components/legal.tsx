@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-export const CONTACT = 'kevingiscard93@outlook.com';
+// Adresse de contact publique de l'éditeur (Jaden). Vide tant que l'adresse dédiée n'existe pas.
+export const CONTACT = '';
+export function Contact() { return CONTACT ? <a className="font-bold text-brand underline" href={`mailto:${CONTACT}`}>{CONTACT}</a> : <b>contact à renseigner (adresse en cours de création)</b>; }
 export const LEGAL_DATE = '29 novembre 2026';
 
 export function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {

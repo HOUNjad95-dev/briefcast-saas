@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { LegalPage, H, CONTACT } from '@/components/legal';
+import { LegalPage, H, Contact } from '@/components/legal';
 export const metadata: Metadata = { title: 'Cookies · BriefCast (démonstration)' };
 export default function Page() {
   return <LegalPage title="Cookies et traceurs" intro="Cette démonstration utilise un seul cookie, strictement nécessaire. Il n’y a donc pas de bandeau de consentement.">
@@ -11,6 +11,6 @@ export default function Page() {
     <section><H>Votre navigateur</H><p>Vous pouvez supprimer le cookie à tout moment dans les réglages de votre navigateur, ou en cliquant sur « Déconnexion ». La démonstration reste utilisable : vous devrez simplement vous reconnecter.</p></section>
     <section><H>Si cela change</H><p>Si une mesure d’audience ou un autre traceur non nécessaire était ajouté un jour, il ne serait activé qu’après votre accord, avec un bouton pour le retirer, et cette page serait mise à jour avant.</p></section>
     <section><H>Version complète avec comptes (non active ici)</H><p>Une installation complète utiliserait les cookies de connexion du service d’authentification choisi (Supabase dans le code actuel). Ils seraient eux aussi strictement nécessaires. Ils doivent être listés et validés avant toute mise en service réelle.</p></section>
-    <section><H>Contact</H><p><a className="font-bold text-brand underline" href={`mailto:${CONTACT}`}>{CONTACT}</a></p></section>
+    <section><H>Contact</H><p><Contact /></p></section>
   </LegalPage>;
 }
