@@ -23,7 +23,7 @@ function seed(): Store {
         transcript: 'Exemple fictif. Le chef de projet présente l’avancement : la phase 1 est terminée. Le budget est maintenu. La direction décide de lancer la phase 2 en janvier. Le responsable finance prépare le budget détaillé avant le 15 décembre.',
         summary: 'Exemple fictif. La phase 1 du projet Alpha est terminée et le budget reste inchangé. La direction a décidé de lancer la phase 2 en janvier. Le budget détaillé doit être préparé avant le 15 décembre.',
         decisions: ['Lancer la phase 2 en janvier', 'Maintenir le budget actuel'], key_points: ['Phase 1 terminée', 'Budget stable'],
-        actions: [{ task: 'Préparer le budget détaillé de la phase 2', owner: 'Responsable finance', due_date: '2026-12-15', status: 'in_progress' }, { task: 'Informer les équipes du lancement', owner: null, due_date: null, status: 'todo' }] },
+        actions: [{ task: 'Préparer le budget détaillé de la phase 2', owner: 'Responsable finance', due_date: '2026-12-15', status: 'in_progress' }, { task: 'Informer les équipes du lancement', owner: null, due_date: null, status: 'todo' }, { task: 'Valider le calendrier de la phase 2', owner: 'Responsable finance', due_date: '2026-12-18', status: 'todo' }] },
       { ...base, id: '22222222-2222-4222-8222-222222222222', title: 'Assemblée générale de l’association (exemple)', status: 'processed', created_at: iso(120), updated_at: iso(100), processed_at: iso(100), reviewed_at: null,
         participants: 'Membres du bureau',
         transcript: 'Exemple fictif. Le président ouvre la séance. Le trésorier présente les comptes. Les membres votent la cotisation annuelle.',

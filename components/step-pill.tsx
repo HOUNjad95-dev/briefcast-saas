@@ -41,9 +41,14 @@ export function StepPill({ current, ctx }: { current: number; ctx: PillContext }
   const set = (v: boolean) => morph(() => setOpen(v));
   function go(i: number) { goId(TARGETS[i]); }
   function goId(id: string) {
-    const el = id === 'top' ? null : document.getElementById(id === 'actions' && !document.getElementById('actions') ? 'historique' : id);
-    if (el) el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-    else window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    const switching = id === 'actions' || id === 'synthese';
+    if (switching) window.dispatchEvent(new CustomEvent('bc-show', { detail: id }));
+    const scroll = () => {
+      const el = id === 'top' ? null : document.getElementById(id === 'actions' && !document.getElementById('actions') ? 'historique' : id);
+      if (el) el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+      else window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    };
+    if (switching) setTimeout(scroll, 80); else scroll();
     pinned.current = false; set(false);
   }
   useEffect(() => {

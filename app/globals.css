@@ -12,3 +12,34 @@
 .morph-content{animation:morph-in .2s linear .08s both}
 @keyframes rec-pulse{50%{opacity:.35}}.rec-dot{animation:rec-pulse 1.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.morph{view-transition-name:none}.morph-content,.rec-dot{animation:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.bc-tabs{position:relative;display:inline-flex;max-width:100%;gap:4px;background:#fff;border-radius:999px;padding:5px;box-shadow:0 2px 10px rgba(0,0,0,.08);overflow-x:auto}
+.bc-tab{position:relative;z-index:2;border:0;background:none;padding:10px 20px;font:700 15px Arial,Helvetica,sans-serif;border-radius:999px;cursor:pointer;color:var(--ink);white-space:nowrap;transition:color .25s}
+.bc-tab.is-active{color:#fff}.bc-tab:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.bc-tabs-pill{position:absolute;z-index:1;top:5px;bottom:5px;left:0;width:0;background:var(--brand);border-radius:999px;transition:transform .5s cubic-bezier(.65,0,.35,1),width .5s cubic-bezier(.65,0,.35,1)}
+@keyframes bc-view-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}.bc-view-in{animation:bc-view-in .45s ease both}
+.bc-tl-scroll{overflow-x:auto;border:1px solid #ececef;border-radius:14px;background:#fff;padding:8px 0}
+.bc-tl{position:relative}.bc-tl-axis{position:relative;height:24px;font-size:11px;color:#71717a}.bc-tl-axis span{position:absolute;top:4px;white-space:nowrap}
+.bc-tl-row{position:relative;height:54px;border-top:1px solid #f0f0f0}
+.bc-tl-name{position:sticky;left:0;z-index:3;display:block;width:140px;height:100%;padding:17px 6px 0 10px;background:linear-gradient(90deg,#fff 88%,rgba(255,255,255,0));font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc-tl-blk{position:absolute;top:8px;height:38px;line-height:38px;padding:0 12px;border-radius:12px;background:var(--brand);color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:none;touch-action:none;cursor:grab;transition:transform .5s cubic-bezier(.34,1.4,.5,1),box-shadow .2s}
+.bc-tl-blk.soft{background:#d9e2d3;color:var(--ink)}.bc-tl-blk .bc-tl-date{color:#f3d36b;font-weight:800}.bc-tl-blk.soft .bc-tl-date{color:#6b5a14}
+.bc-tl-blk:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bc-tl-blk.is-dragging{cursor:grabbing;transition:none;box-shadow:0 12px 30px rgba(0,0,0,.35);z-index:5}
+.bc-toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,40px);opacity:0;pointer-events:none;width:min(520px,92vw);background:#10241b;color:#fff;border-radius:14px;padding:14px 18px;display:flex;justify-content:space-between;gap:16px;font-size:14px;transition:all .4s cubic-bezier(.22,1,.36,1);z-index:60}
+.bc-toast.is-on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.bc-toast-undo{color:var(--gold);font-weight:800;background:none;border:0;cursor:pointer;font:inherit;font-weight:800;color:#f3d36b}
+@media(prefers-reduced-motion:reduce){.bc-tabs-pill,.bc-tab,.bc-tl-blk,.bc-toast{transition:none!important}.bc-view-in{animation:none}}
+
+/* Micro-animations globales : apparition douce des cartes, retour au clic/survol, focus. */
+@keyframes bc-card-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+main .card{animation:bc-card-in .5s cubic-bezier(.2,.8,.2,1) backwards}
+main .card:nth-child(2){animation-delay:.05s}main .card:nth-child(3){animation-delay:.1s}main .card:nth-child(4){animation-delay:.15s}main .card:nth-child(n+5){animation-delay:.2s}
+a.card:hover,.card:has(a:hover){transform:translateY(-2px);box-shadow:0 12px 34px rgba(15,15,15,.08)}
+.btn,.secondary-btn{transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
+.btn:active:not(:disabled),.secondary-btn:active:not(:disabled){transform:scale(.97)}
+.btn:focus-visible,.secondary-btn:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.field{transition:border-color .15s,box-shadow .15s}
+.status{transition:background .3s,color .3s}
+@keyframes bc-pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.status{animation:bc-pop .35s cubic-bezier(.2,.8,.2,1) backwards}
+li{transition:background-color .15s}
+@media(prefers-reduced-motion:reduce){main .card,.status{animation:none!important}a.card:hover,.card:has(a:hover){transform:none}.btn:active:not(:disabled),.secondary-btn:active:not(:disabled){transform:none}.field,.btn,.secondary-btn,li{transition:none}}
