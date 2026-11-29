@@ -56,7 +56,7 @@ create table if not exists public.meeting_deliveries (
   id uuid primary key default gen_random_uuid(),
   meeting_id uuid not null references public.meetings(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  channel text not null check (channel in ('email','whatsapp','teams','slack')),
+  channel text not null check (channel in ('email','teams','slack')),
   recipient text not null,
   provider text not null,
   provider_message_id text,
@@ -78,3 +78,4 @@ drop policy if exists "Users read own meeting audio" on storage.objects;
 create policy "Users read own meeting audio" on storage.objects for select to authenticated using (bucket_id='meeting-audio' and (storage.foldername(name))[1]=auth.uid()::text);
 drop policy if exists "Users delete own meeting audio" on storage.objects;
 create policy "Users delete own meeting audio" on storage.objects for delete to authenticated using (bucket_id='meeting-audio' and (storage.foldername(name))[1]=auth.uid()::text);
+

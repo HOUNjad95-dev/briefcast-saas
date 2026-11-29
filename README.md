@@ -7,18 +7,17 @@ Application Next.js 15 / TypeScript conçue from scratch pour un pilote client. 
 ## Stack
 - Next.js 15, React 19, TypeScript, Tailwind CSS
 - Supabase Auth, PostgreSQL, Storage privé et RLS
-- OpenAI Whisper (`whisper-1`) et synthèse structurée (`gpt-4o-mini` par défaut)
+- IA gratuite : Cloudflare Workers AI (Whisper pour la transcription, Llama pour la synthèse), niveau gratuit à quota limité ; mode `demo` sans clé
 - Resend pour e-mail
-- Twilio pour WhatsApp (compte/sender autorisé requis)
 - Webhooks entrants Slack et Microsoft Teams
 - Déploiement Vercel
 
 ## Prérequis
 - Node.js 20.9+ (Node 22 LTS recommandé)
 - Projet Supabase
-- Clé API OpenAI
+- Compte Cloudflare gratuit (Workers AI) pour une vraie synthèse
 - Resend et domaine d'expédition vérifié pour les e-mails
-- Facultatif : compte Twilio WhatsApp, webhook Slack, webhook Teams
+- Facultatif : webhook Slack, webhook Teams
 
 ## Installation locale
 
@@ -27,7 +26,7 @@ cp .env.example .env.local
 npm install
 ```
 
-Remplir `.env.local` avec les valeurs réelles. Ne jamais committer `.env.local`, une clé `service_role`, une clé OpenAI ou un secret de webhook.
+Remplir `.env.local` avec les valeurs réelles. Ne jamais committer `.env.local`, une clé `service_role`, un jeton Cloudflare ou un secret de webhook.
 
 Dans Supabase → SQL Editor, exécuter le fichier `supabase/schema.sql` intégralement. Dans Authentication → URL Configuration, ajouter les URL de redirection :
 - Local : `http://localhost:3000/auth/callback`
@@ -50,9 +49,9 @@ Ouvrir `http://localhost:3000`, créer un compte, puis importer un enregistremen
 | `NEXT_PUBLIC_SUPABASE_URL` | Oui | URL projet Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Oui | Clé publique Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | Oui | Accès serveur aux opérations Storage/DB |
-| `OPENAI_API_KEY` | Oui pour l'IA | Transcription et synthèse |
+| `AI_PROVIDER` | Non | `demo` (défaut, exemples [DÉMO]) ou `cloudflare` (IA gratuite Workers AI) |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Si `cloudflare` | Accès Workers AI (niveau gratuit, quota limité) |
 | `RESEND_API_KEY` + `EMAIL_FROM` | E-mail | Envoi e-mail transactionnel |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` | WhatsApp | API Twilio WhatsApp |
 | `SLACK_WEBHOOK_URL` | Slack | Webhook entrant du canal |
 | `TEAMS_WEBHOOK_URL` | Teams | Webhook/workflow Teams compatible JSON |
 | `APP_URL` | Recommandé | URL canonique de l'application |
@@ -61,14 +60,14 @@ Ouvrir `http://localhost:3000`, créer un compte, puis importer un enregistremen
 1. Inscription / connexion Supabase.
 2. Création d'une réunion et dépôt d'un fichier.
 3. Téléversement direct du navigateur vers Supabase Storage (évite le plafond de corps des fonctions serverless), dans un bucket privé et un chemin préfixé par l'identifiant utilisateur.
-4. Transcription OpenAI, puis synthèse structurée : résumé, décisions, actions et points clés.
+4. Transcription (Workers AI), puis synthèse structurée : résumé, décisions, actions et points clés.
 5. Validation humaine obligatoire des résultats dans l’application.
 6. Diffusion par un connecteur configuré et journalisation de la tentative acceptée par le fournisseur.
 7. Mise à jour du statut des actions.
 
 ## Diffusion
 - **E-mail :** Resend. Vérifier le domaine expéditeur et les règles anti-spam.
-- **WhatsApp :** Twilio. En production, utiliser un sender WhatsApp approuvé et respecter les règles de consentement, templates et fenêtres de conversation de Meta/Twilio. Le sandbox n'est que pour les essais.
+- **WhatsApp :** retiré (service payant).
 - **Slack :** webhook entrant configuré dans le workspace.
 - **Teams :** URL de workflow/webhook Microsoft 365 compatible avec le payload JSON envoyé. Les anciens connecteurs Teams peuvent être retirés par Microsoft ; valider le type exact de workflow du tenant.
 

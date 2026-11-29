@@ -5,7 +5,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { sendMeetingNotice } from '@/lib/notifications';
 
 export const runtime = 'nodejs';
-const schema = z.object({ channel: z.enum(['email','whatsapp','slack','teams']), recipient: z.string().trim().min(3).max(320) });
+const schema = z.object({ channel: z.enum(['email','slack','teams']), recipient: z.string().trim().min(3).max(320) });
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -18,7 +18,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (meeting.status !== 'processed' || !meeting.summary) return NextResponse.json({ error: 'La synthèse doit être générée avant sa diffusion.' }, { status: 409 });
     if (!meeting.reviewed_at) return NextResponse.json({ error: 'La synthèse doit être relue et validée avant diffusion.' }, { status: 409 });
     if (payload.channel === 'email' && !z.string().email().safeParse(payload.recipient).success) return NextResponse.json({ error: 'Adresse e-mail invalide.' }, { status: 400 });
-    if (payload.channel === 'whatsapp' && !/^\+?[1-9]\d{7,14}$/.test(payload.recipient.replace(/^whatsapp:/, ''))) return NextResponse.json({ error: 'Numéro WhatsApp invalide. Utilisez le format international, par exemple +229XXXXXXXX.' }, { status: 400 });
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { count } = await admin.from('meeting_deliveries').select('id', { count: 'exact', head: true }).eq('user_id', user.id).gte('created_at', since);
     if ((count ?? 0) >= 20) return NextResponse.json({ error: 'Limite de 20 envois par 24 h atteinte.' }, { status: 429 });

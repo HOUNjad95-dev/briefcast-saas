@@ -1,0 +1,96 @@
+import { z } from 'zod';
+
+export const outputSchema = z.object({
+  summary: z.string().default(''),
+  decisions: z.array(z.string()).default([]),
+  actions: z.array(z.object({ task: z.string(), owner: z.string().nullable().default(null), due_date: z.string().nullable().default(null), status: z.enum(['todo','in_progress','done']).default('todo') })).default([]),
+  key_points: z.array(z.string()).default([]),
+});
+export type MeetingOutput = z.infer<typeof outputSchema>;
+type Context = { agenda?: string; objectives?: string; participants?: string };
+
+const CHUNK_CHARS = 9000;
+const MAX_TRANSCRIPT_CHARS = 180000;
+
+export function chunkText(text: string, size = CHUNK_CHARS): string[] {
+  const clean = text.trim();
+  if (clean.length <= size) return clean ? [clean] : [];
+  const chunks: string[] = [];
+  let rest = clean;
+  while (rest.length > size) {
+    let cut = rest.lastIndexOf('. ', size);
+    if (cut < size * 0.5) cut = rest.lastIndexOf(' ', size);
+    if (cut < size * 0.5) cut = size;
+    chunks.push(rest.slice(0, cut + 1).trim());
+    rest = rest.slice(cut + 1).trim();
+  }
+  if (rest) chunks.push(rest);
+  return chunks;
+}
+
+export function parseModelJson(raw: string): MeetingOutput {
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end <= start) throw new Error('La réponse IA est illisible. Relancez le traitement.');
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw.slice(start, end + 1)); } catch { throw new Error('La réponse IA est illisible. Relancez le traitement.'); }
+  return outputSchema.parse(parsed);
+}
+
+export function mergeOutputs(parts: MeetingOutput[]): MeetingOutput {
+  const uniq = (items: string[]) => [...new Set(items.map(x => x.trim()).filter(Boolean))];
+  return {
+    summary: parts.map(p => p.summary.trim()).filter(Boolean).join('\n\n'),
+    decisions: uniq(parts.flatMap(p => p.decisions)),
+    key_points: uniq(parts.flatMap(p => p.key_points)),
+    actions: parts.flatMap(p => p.actions),
+  };
+}
+
+const SYSTEM = 'Tu es un secrétaire de réunion rigoureux. N’invente aucune information. Distingue les décisions explicites des idées discutées. N’attribue une action, un responsable ou une échéance que si la transcription le permet ; sinon owner et due_date doivent être null. Retourne exclusivement un JSON avec les clés summary (texte), decisions (liste de textes), actions (liste d’objets task, owner, due_date, status), key_points (liste de textes). En français.';
+
+function provider() { return (process.env.AI_PROVIDER || 'demo').toLowerCase(); }
+
+function cfConfig() {
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  if (!account || !token) throw new Error('Configuration manquante : CLOUDFLARE_ACCOUNT_ID et CLOUDFLARE_API_TOKEN.');
+  return { account, token };
+}
+
+async function cfRun(model: string, body: unknown) {
+  const { account, token } = cfConfig();
+  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`, {
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const json = await response.json().catch(() => null) as { success?: boolean; result?: Record<string, unknown>; errors?: { message?: string }[] } | null;
+  if (!response.ok || !json?.success) throw new Error(`Service IA indisponible (${json?.errors?.[0]?.message || response.status}).`);
+  return json.result || {};
+}
+
+export async function transcribeAudio(file: File): Promise<{ text: string }> {
+  if (provider() === 'demo') return { text: 'Mode démonstration : aucune transcription réelle. Le service IA gratuit n’est pas configuré.' };
+  const audio = Buffer.from(await file.arrayBuffer()).toString('base64');
+  const result = await cfRun(process.env.AI_TRANSCRIPTION_MODEL || '@cf/openai/whisper-large-v3-turbo', { audio, language: 'fr' });
+  return { text: String(result.text || '') };
+}
+
+async function summarizeChunk(text: string, context: Context, part: string): Promise<MeetingOutput> {
+  const user = `Contexte de réunion :\nOrdre du jour : ${context.agenda || 'Non fourni'}\nObjectifs : ${context.objectives || 'Non fournis'}\nParticipants : ${context.participants || 'Non fournis'}\n\nAnalyse cette transcription (${part}). Les objectifs ne sont pas des décisions déjà prises. Signale les incertitudes.\n\nTRANSCRIPTION :\n${text}`;
+  const result = await cfRun(process.env.AI_SUMMARY_MODEL || '@cf/meta/llama-3.1-8b-instruct', { messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }], temperature: 0.1, max_tokens: 1500 });
+  const raw = typeof result.response === 'string' ? result.response : JSON.stringify(result.response ?? '');
+  return parseModelJson(raw);
+}
+
+export async function createMeetingSummary(transcript: string, context: Context = {}): Promise<MeetingOutput> {
+  if (provider() === 'demo') {
+    return { summary: '[DÉMO] Résumé d’exemple, non issu de l’enregistrement. Configurez AI_PROVIDER=cloudflare pour une vraie synthèse.', decisions: ['[DÉMO] Exemple de décision'], key_points: ['[DÉMO] Exemple de point clé'], actions: [{ task: '[DÉMO] Exemple d’action', owner: null, due_date: null, status: 'todo' }] };
+  }
+  const truncated = transcript.length > MAX_TRANSCRIPT_CHARS;
+  const chunks = chunkText(transcript.slice(0, MAX_TRANSCRIPT_CHARS));
+  const parts: MeetingOutput[] = [];
+  for (let i = 0; i < chunks.length; i++) parts.push(await summarizeChunk(chunks[i], context, `partie ${i + 1} sur ${chunks.length}`));
+  const merged = mergeOutputs(parts);
+  if (truncated) merged.summary += '\n\nAttention : l’enregistrement est très long, seule sa première partie a été analysée.';
+  return merged;
+}

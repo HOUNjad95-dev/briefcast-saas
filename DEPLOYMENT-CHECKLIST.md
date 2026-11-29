@@ -6,9 +6,8 @@
 - [ ] Bucket `meeting-audio` privé présent
 - [ ] Confirmation e-mail et URL de callback configurées
 - [ ] Clé publique et clé service-role renseignées côté serveur (service-role jamais exposée au navigateur)
-- [ ] Clé OpenAI renseignée et budget/limites définis
+- [ ] AI_PROVIDER=cloudflare, jeton Cloudflare renseigné, quota gratuit vérifié
 - [ ] Resend : domaine vérifié et expéditeur validé
-- [ ] WhatsApp : sender approuvé, consentement et templates conformes
 - [ ] Slack/Teams : webhooks créés et testés
 
 ## Tests fonctionnels
@@ -19,10 +18,9 @@
 - [ ] Rejet des types MIME non autorisés et fichiers > 25 Mo
 - [ ] Transcription sur fichier français court
 - [ ] Synthèse : résumé, décisions, actions et points clés
-- [ ] Échec OpenAI visible et statut `failed`
+- [ ] Échec du service IA visible et statut `failed`
 - [ ] Modification du statut d'une action
 - [ ] Envoi e-mail à une adresse de test
-- [ ] Envoi WhatsApp à un destinataire autorisé
 - [ ] Slack et Teams testés séparément
 - [ ] Vérification des journaux de diffusion
 

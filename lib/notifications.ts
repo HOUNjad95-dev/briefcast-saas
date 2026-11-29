@@ -12,19 +12,6 @@ export async function sendMeetingNotice(channel: string, recipient: string, meet
     if (result.error) throw new Error(result.error.message);
     return { provider: 'resend', id: result.data?.id ?? null };
   }
-  if (channel === 'whatsapp') {
-    const sid = requireEnv('TWILIO_ACCOUNT_SID');
-    const token = requireEnv('TWILIO_AUTH_TOKEN');
-    const from = requireEnv('TWILIO_WHATSAPP_FROM');
-    const to = recipient.startsWith('whatsapp:') ? recipient : `whatsapp:${recipient}`;
-    const params = new URLSearchParams({ From: from, To: to, Body: body.slice(0, 1500) });
-    const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-      method: 'POST', headers: { Authorization: `Basic ${Buffer.from(`${sid}:${token}`).toString('base64')}`, 'Content-Type': 'application/x-www-form-urlencoded' }, body: params,
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.message || 'Échec de l’envoi WhatsApp via Twilio.');
-    return { provider: 'twilio', id: result.sid ?? null };
-  }
   if (channel === 'slack' || channel === 'teams') {
     const url = requireEnv(channel === 'slack' ? 'SLACK_WEBHOOK_URL' : 'TEAMS_WEBHOOK_URL');
     const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(channel === 'slack' ? { text: body } : { text: body }) });

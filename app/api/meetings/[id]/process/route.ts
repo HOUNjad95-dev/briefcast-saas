@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getApiUser } from '@/lib/auth';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
-import { createMeetingSummary, transcribeAudio } from '@/lib/openai';
+import { createMeetingSummary, transcribeAudio } from '@/lib/ai';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
