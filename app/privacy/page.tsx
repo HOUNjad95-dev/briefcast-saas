@@ -15,6 +15,11 @@ export default function Page() {
     </ul>
     <p className="mt-3">Nous ne collectons pas : données de paiement, localisation, contacts de votre téléphone, publicité, statistiques de visite. Pas de décision automatisée ni de profilage.</p>
     <p className="mt-2"><b>Ne saisissez aucune donnée réelle ou sensible dans cette démonstration.</b> Elle est faite pour des exemples fictifs.</p></section>
+    <section><H>2 bis. Ce qui est réel et ce qui est simulé dans cette démonstration</H><ul className="mt-2 list-disc space-y-1 pl-5">
+      <L><b>Réel :</b> enregistrement avec le micro du navigateur, import d’un fichier audio, stockage temporaire en mémoire du serveur, validation humaine, lien de partage révocable, boutons WhatsApp et e-mail qui ouvrent votre propre application, suppression.</L>
+      <L><b>Simulé :</b> la transcription et le résumé. Ils portent la mention [DÉMO] et ne viennent pas de votre audio : aucune IA n’écoute l’enregistrement.</L>
+      <L><b>Non actif (version complète) :</b> vraie transcription et vrai résumé par IA, envoi automatique d’e-mail, WhatsApp par API, Teams et Slack.</L>
+    </ul></section>
     <section><H>3. Pourquoi (finalités) et base légale</H><ul className="mt-2 list-disc space-y-1 pl-5">
       <L>Faire fonctionner la démonstration que vous demandez (connexion, résumé simulé, validation, partage) : exécution du service demandé, RGPD art. 6.1.b ; en droit béninois, finalité déterminée et légitime du code du numérique.</L>
       <L>Sécurité et bon fonctionnement du site : intérêt légitime, RGPD art. 6.1.f.</L>
@@ -22,11 +27,20 @@ export default function Page() {
       <L>Aucune donnée n’est vendue, louée ni utilisée pour la publicité ou pour entraîner une IA.</L>
     </ul></section>
     <section><H>4. Qui reçoit les données</H><p>Seulement l’hébergeur technique : Render Services, Inc. (États-Unis), qui fait tourner le site, avec un réseau de diffusion Cloudflare placé devant. Il agit comme sous-traitant. Personne d’autre n’a accès aux données de la démonstration. Dans la démonstration, aucune IA externe, aucun service d’e-mail ou de SMS n’est appelé.</p></section>
-    <section><H>5. Transferts hors Union européenne et hors Bénin</H><p>L’hébergeur est établi aux États-Unis et traite surtout les données là-bas. Render indique s’appuyer sur le Data Privacy Framework UE-États-Unis et sur des clauses contractuelles types dans son accord de traitement. Voir https://render.com/privacy. Pour les visiteurs du Bénin, le code du numérique encadre aussi les transferts hors du pays ; ce point est à confirmer par un juriste.</p></section>
+    <section><H>5. Transferts hors Union européenne et hors Bénin</H><p>L’hébergeur Render est établi aux États-Unis et cette démonstration tourne sur un serveur de la région « Oregon (US West) ». Render indique s’appuyer sur le Data Privacy Framework UE-États-Unis et sur des clauses contractuelles types dans son accord de traitement. Voir https://render.com/privacy. Pour les visiteurs du Bénin, le code du numérique encadre aussi les transferts hors du pays ; ce point est à confirmer par un juriste.</p></section>
     <section><H>6. Durée de conservation</H><p>Les données de la démonstration restent seulement dans la mémoire du serveur : elles sont effacées à chaque redémarrage, ce qui arrive au moins après une période d’inactivité sur l’hébergement gratuit. Le cookie dure 8 heures. Les journaux techniques de l’hébergeur suivent sa propre durée. Aucun enregistrement n’est écrit sur un disque durable par le site.</p></section>
     <section><H>7. Vos droits</H><p>Vous pouvez demander l’accès, la rectification, l’effacement, la limitation, l’opposition et la portabilité de vos données, et retirer un consentement, en écrivant au contact ci-dessus, ou directement dans l’application, page « Mes données » (export et suppression). Réponse sous un mois. Une copie de pièce d’identité n’est demandée qu’en cas de doute réel. En France : RGPD art. 15 à 22. Au Bénin : droits d’accès, d’opposition, de rectification et de suppression du code du numérique (loi n° 2017-20, modifiée par la loi n° 2020-35).</p>
     <p className="mt-2">Réclamation possible auprès de la CNIL (France, https://www.cnil.fr) ou de l’Autorité de protection des données personnelles du Bénin (APDP, contact@apdp.bj).</p></section>
-    <section><H>8. Enregistrer une réunion : votre devoir envers les participants</H><p>Si vous utilisez le vrai produit, vous devez prévenir les personnes enregistrées, leur dire à quoi servira l’enregistrement et obtenir leur accord quand la loi l’exige. La case de confirmation du formulaire vous le rappelle. Une voix et des propos de tiers sont des données personnelles.</p></section>
+    <section><H>8. Enregistrer une voix : consentement des participants</H><p>Une voix est une donnée personnelle. Avec le vrai produit, l’organisateur doit prévenir toutes les personnes enregistrées avant le début, leur dire à quoi sert l’enregistrement, et obtenir leur accord quand la loi l’exige. Ce que fait l’application :</p>
+    <ul className="mt-2 list-disc space-y-1 pl-5">
+      <L>Avant toute capture ou tout import, une fenêtre « Votre voix vous appartient » avec un texte court à lire aux participants et trois cases séparées, non cochées d’avance : « j’ai informé », « chacun a accepté l’enregistrement de sa voix, aucun n’a refusé », « ils savent que le texte sera transcrit et résumé automatiquement ». Le bouton d’enregistrement et l’envoi restent bloqués tant qu’elles ne sont pas cochées.</L>
+      <L>Un bouton « Un participant refuse » : il arrête et jette l’enregistrement en cours, décoche les cases et rappelle de ne pas enregistrer cette personne.</L>
+      <L>Preuve : la date et l’heure de la confirmation de l’organisateur sont gardées avec la réunion, avec la liste des participants saisie. Le consentement de chaque personne n’est pas enregistré séparément.</L>
+      <L>Suppression : bouton « Supprimer cette réunion » (audio, texte, actions, lien de partage) sur chaque réunion, bouton « Supprimer seulement l’audio » (le texte et la trace de consentement restent), et page « Mes données » pour tout effacer. À utiliser si un participant le demande.</L>
+      <L>Conditions d’utilisation versionnées : la case d’acceptation est demandée à la connexion ; seules la date et la version acceptées sont gardées (page « Mes données »), sans identité.</L>
+      <L>Le navigateur demande en plus l’autorisation du micro, et le micro ne s’ouvre qu’après un clic.</L>
+    </ul>
+    <p className="mt-2">Base légale à valider pour l’audio de tiers : consentement des participants (RGPD art. 6.1.a) ou intérêt légitime ; en droit béninois, le consentement et l’information préalable du code du numérique. Ce point est à confirmer par un juriste.</p></section>
     <section><H>8 bis. Mineurs</H><p>La démonstration s’adresse à des adultes. Elle ne demande pas l’âge. Ne l’utilisez pas pour un enfant sans l’accord de ses responsables.</p></section>
     <section><H>9. Sécurité : ce qui est fait et ce qui ne l’est pas</H>
     <p>Aucune mesure n’est absolue. État réel de cette démonstration :</p>
@@ -52,7 +66,7 @@ export default function Page() {
       <L>Base légale pour l’audio de tiers et information des participants (France et Bénin).</L>
       <L>Mécanisme de transfert vers les États-Unis, y compris le droit béninois.</L>
       <L>Déclaration ou autorisation auprès de l’APDP (code du numérique, art. 405 et 407) et obligation éventuelle de DPO.</L>
-      <L>Durées de conservation d’une version réelle, et coordonnées de l’hébergeur à compléter.</L>
+      <L>Durées de conservation d’une version réelle, et coordonnées de l’hébergeur (téléphone) à compléter.</L>
       <L>Mesures de sécurité à compléter avant un usage réel (voir « Pas fait » ci-dessus).</L>
     </ul></section>
   </LegalPage>;

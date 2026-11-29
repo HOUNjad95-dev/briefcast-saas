@@ -13,6 +13,8 @@ import { StepPill } from '@/components/step-pill';
 import { MeetingTabs } from '@/components/meeting-tabs';
 import { RunSteps } from '@/components/run-steps';
 import { Planning } from '@/components/planning';
+import { DeleteMeeting } from '@/components/delete-meeting';
+import { ExportMeeting } from '@/components/export-meeting';
 export default async function MeetingPage({ params }: { params: Promise<{ id: string }> }) {
   const { supabase, user } = await requireUser(); const { id } = await params;
   const { data: meeting } = await supabase.from('meetings').select('*').eq('id', id).eq('user_id', user.id).single();
@@ -46,5 +48,8 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
     {meeting.status==='processed'&&meeting.reviewed_at&&<div id="diffusion" className="mt-5 scroll-mt-6"><ShareMeeting meetingId={meeting.id} email={user.email || ''} notice={{ title: meeting.title, summary: meeting.summary, decisions, actions }} whatsappConnector={whatsappConfigured()} demo={isDemo()}/></div>}
     <section id="historique" className="card mt-5 scroll-mt-6 p-6"><h2 className="font-black">Historique</h2><ol className="mt-3 space-y-2 border-l-2 border-gold pl-4">{events.map((e,i)=><li key={i} className="text-sm"><span className="font-semibold">{e.label}</span><span className="muted"> · {new Date(e.at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}</span></li>)}</ol></section>
     <section className="card mt-5 p-6"><h2 className="font-black">Transcription intégrale</h2><details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-brand">Afficher / masquer la transcription</summary><p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-zinc-600">{meeting.transcript || 'Aucune transcription disponible.'}</p></details></section>
+    {meeting.status==='processed'&&meeting.reviewed_at&&<ExportMeeting notice={{ title: meeting.title, summary: meeting.summary, decisions, actions }}/>}
+    <section className="card mt-5 p-5" aria-labelledby="consent-title"><h2 id="consent-title" className="font-bold">Consentement des participants</h2><p className="mt-2 text-sm">{meeting.consent_confirmed_at ? `Confirmé par l’organisateur le ${new Date(meeting.consent_confirmed_at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Paris' })} : participants informés, accord de chacun.` : 'Aucune confirmation enregistrée pour cette réunion.'}</p><p className="muted mt-1 text-xs">Participants saisis : {meeting.participants || 'non renseignés'}. Cette trace ne remplace pas le consentement de chaque personne.</p></section>
+    <DeleteMeeting meetingId={meeting.id}/>
     <p className="muted mt-5 text-xs">La synthèse et les actions générées par IA doivent être relues et validées par un participant avant diffusion ou utilisation comme compte rendu officiel.</p></main>;
 }

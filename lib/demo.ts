@@ -109,3 +109,8 @@ export function storeFile(path: string, data: Buffer) {
   files.set(path, data);
   while (files.size > 5) files.delete(files.keys().next().value as string);
 }
+
+// Acceptation des conditions d'utilisation (démo) : date et version seulement, aucune donnée personnelle.
+const gt = globalThis as unknown as { __bcTerms?: { at: string; version: string } };
+export function recordTerms(version: string) { gt.__bcTerms = { at: new Date().toISOString(), version }; }
+export function lastTerms() { return gt.__bcTerms ?? null; }
