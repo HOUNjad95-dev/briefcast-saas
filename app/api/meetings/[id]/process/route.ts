@@ -1,16 +1,19 @@
 import { NextResponse } from 'next/server';
 import { getApiUser } from '@/lib/auth';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { isLang } from '@/lib/languages';
 import { createMeetingSummary, transcribeAudio } from '@/lib/ai';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   let id = '';
   let userId = '';
   let admin: ReturnType<typeof getSupabaseAdmin> | null = null;
   try {
+    const body = await request.json().catch(() => ({})) as { language?: unknown };
+    const language = isLang(body.language) ? body.language : 'fr';
     admin = getSupabaseAdmin();
     const { user } = await getApiUser();
     userId = user.id;
@@ -29,10 +32,10 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     if (blob.size > 24 * 1024 * 1024) throw new Error('Fichier audio trop volumineux (24 Mo maximum). Compressez ou découpez l’enregistrement.');
     const fileName = meeting.audio_path.split('/').pop() || 'meeting-audio';
     const file = new File([blob], fileName, { type: blob.type || 'audio/mpeg' });
-    const transcription = await transcribeAudio(file);
+    const transcription = await transcribeAudio(file, language);
     const transcript = transcription.text?.trim();
     if (!transcript) throw new Error('Aucune parole détectée dans le fichier.');
-    const output = await createMeetingSummary(transcript, { agenda: meeting.agenda, objectives: meeting.objectives, participants: meeting.participants });
+    const output = await createMeetingSummary(transcript, { agenda: meeting.agenda, objectives: meeting.objectives, participants: meeting.participants }, language);
     const { error: updateError } = await admin.from('meetings').update({ transcript, summary: output.summary, decisions: output.decisions, actions: output.actions, key_points: output.key_points, status: 'processed', processed_at: new Date().toISOString(), processing_error: null }).eq('id', id).eq('user_id', user.id);
     if (updateError) throw updateError;
     return NextResponse.json({ ok: true, transcript, summary: output });

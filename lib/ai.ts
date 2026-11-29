@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import type { LangCode } from './languages';
+import { langLabel } from './languages';
 
 export const outputSchema = z.object({
   summary: z.string().default(''),
@@ -68,10 +70,22 @@ async function cfRun(model: string, body: unknown) {
   return json.result || {};
 }
 
-export async function transcribeAudio(file: File): Promise<{ text: string }> {
-  if (provider() === 'demo') return { text: 'Mode démonstration : aucune transcription réelle. Le service IA gratuit n’est pas configuré.' };
+async function hfTranscribe(file: File): Promise<string> {
+  const token = process.env.HF_TOKEN;
+  const model = process.env.HF_FON_MODEL || 'inesassia/fonbench-mms-1b-fon-ft';
+  if (!token) throw new Error('Configuration manquante : HF_TOKEN (jeton Hugging Face gratuit) pour le fon.');
+  const url = process.env.HF_ASR_URL || `https://api-inference.huggingface.co/models/${model}`;
+  const response = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': file.type || 'audio/webm' }, body: Buffer.from(await file.arrayBuffer()) });
+  const json = await response.json().catch(() => null) as { text?: string; error?: string } | null;
+  if (!response.ok || !json) throw new Error(`Service fon indisponible (${json?.error || response.status}). Le modèle gratuit peut être endormi ou absent : réessayez ou changez HF_ASR_URL.`);
+  return String(json.text || '');
+}
+
+export async function transcribeAudio(file: File, language: LangCode = 'fr'): Promise<{ text: string }> {
+  if (provider() === 'demo') return { text: `Mode démonstration : aucune transcription réelle (langue choisie : ${langLabel(language)}). Le service IA gratuit n’est pas configuré.` };
+  if (language === 'fon') return { text: await hfTranscribe(file) };
   const audio = Buffer.from(await file.arrayBuffer()).toString('base64');
-  const result = await cfRun(process.env.AI_TRANSCRIPTION_MODEL || '@cf/openai/whisper-large-v3-turbo', { audio, language: 'fr' });
+  const result = await cfRun(process.env.AI_TRANSCRIPTION_MODEL || '@cf/openai/whisper-large-v3-turbo', { audio, language: language === 'yo' ? 'yo' : 'fr' });
   return { text: String(result.text || '') };
 }
 
@@ -82,7 +96,7 @@ async function summarizeChunk(text: string, context: Context, part: string): Pro
   return parseModelJson(raw);
 }
 
-export async function createMeetingSummary(transcript: string, context: Context = {}): Promise<MeetingOutput> {
+export async function createMeetingSummary(transcript: string, context: Context = {}, language: LangCode = 'fr'): Promise<MeetingOutput> {
   if (provider() === 'demo') {
     return { summary: '[DÉMO] Résumé d’exemple, non issu de l’enregistrement. Configurez AI_PROVIDER=cloudflare pour une vraie synthèse.', decisions: ['[DÉMO] Exemple de décision'], key_points: ['[DÉMO] Exemple de point clé'], actions: [{ task: '[DÉMO] Exemple d’action', owner: null, due_date: null, status: 'todo' }] };
   }
@@ -91,6 +105,7 @@ export async function createMeetingSummary(transcript: string, context: Context 
   const parts: MeetingOutput[] = [];
   for (let i = 0; i < chunks.length; i++) parts.push(await summarizeChunk(chunks[i], context, `partie ${i + 1} sur ${chunks.length}`));
   const merged = mergeOutputs(parts);
+  if (language !== 'fr') merged.summary = `Attention : transcription en ${langLabel(language)} de qualité limitée, et le résumé est fait par un modèle qui comprend mal cette langue. Relisez tout avant de valider.\n\n` + merged.summary;
   if (truncated) merged.summary += '\n\nAttention : l’enregistrement est très long, seule sa première partie a été analysée.';
   return merged;
 }

@@ -103,3 +103,6 @@ Le statut « Transmission acceptée » signifie que le fournisseur a accepté la
 - `lib/` : clients Supabase, validation et fournisseurs IA/notifications
 - `supabase/schema.sql` : schéma et politiques RLS
 - `.env.example` : variables à configurer
+
+## Langues de transcription
+Choix à la création d'une réunion : français (Whisper, Cloudflare), fon (MMS ajusté, Hugging Face, `HF_TOKEN`), yoruba (Whisper en mode yoruba, qualité limitée). En mode `demo` rien n'est envoyé ni transcrit. Qualité non testée sur de vrais audios. Le résumé Llama comprend mal fon et yoruba : relecture humaine obligatoire.
