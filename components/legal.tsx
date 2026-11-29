@@ -1,0 +1,17 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+
+export const CONTACT = 'kevingiscard93@outlook.com';
+export const LEGAL_DATE = '29 novembre 2026';
+
+export function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+  return <main className="mx-auto max-w-3xl px-6 py-16">
+    <Link href="/" className="text-sm font-bold text-brand">← BriefCast</Link>
+    <nav aria-label="Pages juridiques" className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm"><Link href="/mentions-legales" className="quiet-link">Mentions légales</Link><Link href="/privacy" className="quiet-link">Confidentialité</Link><Link href="/cookies" className="quiet-link">Cookies</Link><Link href="/terms" className="quiet-link">Conditions</Link></nav>
+    <h1 className="mt-6 text-3xl font-black">{title}</h1>
+    <p className="muted mt-3">{intro}</p>
+    <p className="muted mt-2 text-xs">Dernière mise à jour : {LEGAL_DATE}. Ce texte décrit ce que fait réellement la démonstration en ligne. Il n’a pas été validé par un juriste.</p>
+    <div className="card mt-8 space-y-6 p-6 leading-7">{children}</div>
+  </main>;
+}
+export const H = ({ children }: { children: ReactNode }) => <h2 className="font-bold">{children}</h2>;
