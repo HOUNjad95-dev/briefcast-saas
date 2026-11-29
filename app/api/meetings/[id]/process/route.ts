@@ -18,9 +18,15 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const { data: meeting, error } = await admin.from('meetings').select('*').eq('id', id).eq('user_id', user.id).single();
     if (error || !meeting) return NextResponse.json({ error: 'Réunion introuvable.' }, { status: 404 });
     if (meeting.status === 'processed') return NextResponse.json({ ok: true, alreadyProcessed: true });
-    await admin.from('meetings').update({ status: 'processing', processing_error: null }).eq('id', id).eq('user_id', user.id);
+    const staleBefore = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    if (meeting.status === 'processing' && meeting.updated_at && meeting.updated_at > staleBefore) {
+      return NextResponse.json({ error: 'Traitement déjà en cours. Patientez quelques minutes.' }, { status: 409 });
+    }
+    const { data: locked } = await admin.from('meetings').update({ status: 'processing', processing_error: null }).eq('id', id).eq('user_id', user.id).in('status', ['uploaded', 'failed', 'processing']).select('id');
+    if (!locked || locked.length === 0) return NextResponse.json({ error: 'Traitement déjà en cours.' }, { status: 409 });
     const { data: blob, error: downloadError } = await admin.storage.from('meeting-audio').download(meeting.audio_path);
     if (downloadError || !blob) throw downloadError || new Error('Fichier audio inaccessible.');
+    if (blob.size > 24 * 1024 * 1024) throw new Error('Fichier audio trop volumineux (24 Mo maximum). Compressez ou découpez l’enregistrement.');
     const fileName = meeting.audio_path.split('/').pop() || 'meeting-audio';
     const file = new File([blob], fileName, { type: blob.type || 'audio/mpeg' });
     const transcription = await transcribeAudio(file);
@@ -34,6 +40,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const message = error instanceof Error ? error.message : 'Erreur de traitement IA.';
     if (id && userId && admin) await admin.from('meetings').update({ status: 'failed', processing_error: message.slice(0, 500) }).eq('id', id).eq('user_id', userId);
     console.error('[meetings:process]', error);
-    return NextResponse.json({ error: message }, { status: message === 'AUTH_REQUIRED' ? 401 : 500 });
+    const known = ['AUTH_REQUIRED', 'Aucune parole détectée', 'Fichier audio trop volumineux', 'La réponse IA est illisible'];
+    const safe = known.some(k => message.startsWith(k)) ? message : 'Erreur de traitement. Réessayez.';
+    return NextResponse.json({ error: safe }, { status: message === 'AUTH_REQUIRED' ? 401 : 500 });
   }
 }
