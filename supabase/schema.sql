@@ -72,7 +72,7 @@ create policy "Users read own deliveries" on public.meeting_deliveries for selec
 
 -- Private audio bucket. Service-role uploads are performed only after server-side ownership checks.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('meeting-audio','meeting-audio',false,26214400,array['audio/mpeg','audio/mp3','audio/mp4','audio/wav','audio/x-wav','audio/webm','audio/ogg','audio/aac','audio/flac'])
+values ('meeting-audio','meeting-audio',false,26214400,array['audio/mpeg','audio/mp3','audio/mp4','audio/wav','audio/x-wav','audio/webm','audio/ogg','audio/aac','audio/flac','video/mp4','video/webm'])
 on conflict (id) do update set public=false, file_size_limit=26214400;
 drop policy if exists "Users upload own meeting audio" on storage.objects;
 create policy "Users upload own meeting audio" on storage.objects for insert to authenticated with check (bucket_id='meeting-audio' and (storage.foldername(name))[1]=auth.uid()::text);

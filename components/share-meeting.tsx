@@ -24,6 +24,7 @@ export function ShareMeeting({ meetingId, email, notice, whatsappConnector, demo
       let link = '';
       try { const r = await fetch(`/api/meetings/${meetingId}/share`, { method: 'POST' }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Lien impossible.'); link = j.url; } catch (err) { setMessage(err instanceof Error ? err.message : 'Lien impossible.'); setBusy(false); return; }
       setBusy(false);
+      fetch(`/api/meetings/${meetingId}/deliveries`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: isMail ? 'email' : 'whatsapp', recipient }) }).catch(() => undefined);
       if (isMail) { window.location.href = mailtoLink(notice, recipient.includes('@') ? recipient : '', link); setMessage('Votre messagerie s’ouvre avec le texte validé. Vous relisez et vous envoyez vous-même.'); return; }
       window.open(whatsappLink(notice, recipient, link), '_blank', 'noopener,noreferrer');
       setMessage('WhatsApp s’ouvre avec le texte validé. Vous choisissez le contact et vous envoyez vous-même.');
