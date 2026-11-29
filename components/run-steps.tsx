@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 export type RunInput = { status: string; transcript: boolean; summary: boolean; createdAt: string; processedAt?: string | null; reviewedAt?: string | null; deliveries: number; firstDeliveryAt?: string | null };
 type State = 'wait' | 'run' | 'done' | 'fail';
-const hm = (s?: string | null) => (s ? new Date(s).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
+const hm = (s?: string | null) => (s ? new Date(s).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '');
 
 // Suivi d'étapes (composant "suivi d'étapes" adapté). Les états viennent de l'état réel du compte rendu :
 // rien n'est simulé, et aucune étape n'est présentée comme automatique quand elle attend une personne.

@@ -93,7 +93,7 @@ export function Planning({ meetingId, actions }: { meetingId: string; actions: A
           <div role="slider" tabIndex={0} aria-label={`Échéance de l’action : ${a.task}`} aria-valuetext={`Échéance le ${fr(a.due_date!)}`} aria-valuenow={toDay(a.due_date!)} aria-valuemin={min} aria-valuemax={min + span}
             title={`${a.task} · échéance ${fr(a.due_date!)} · glisser ou flèches ← → (Maj = 7 jours)`}
             className={`bc-tl-blk${a.status === 'done' ? ' soft' : ''}${drag?.index === index ? ' is-dragging' : ''}`}
-            style={{ left, width: BLK, transform: off ? `translateX(${off}px)` : undefined, transitionDelay: moving && drag.index !== index ? `${(drag.followers.indexOf(index) + 1) * 0.12}s` : undefined }}
+            style={{ left, width: BLK, transform: off ? `translateX(${off}px)` : undefined, transitionDelay: moving && drag.index !== index ? `${(drag.followers.indexOf(index) + 1) * 0.15}s` : undefined }}
             onPointerDown={e => down(e, index)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => setDrag(null)} onKeyDown={e => key(e, index)}>
             <span className="bc-tl-date">{fr(a.due_date!)}</span> {a.task}
           </div>
