@@ -1,22 +1,8 @@
-'use client';
-import Link from 'next/link';
-import { useState } from 'react';
-import { createBrowserClient } from '@supabase/ssr';
+import { LoginForm } from '@/components/login-form';
+import { DEMO_EMAIL, DEMO_PASSWORD, isDemo } from '@/lib/demo';
 
+export const dynamic = 'force-dynamic';
 export default function Login() {
-  const [mode, setMode] = useState<'login'|'signup'>('login');
-  const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
-  const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
-  async function submit(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setMessage('');
-    const result = mode === 'login'
-      ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/auth/callback?next=/dashboard` } });
-    if (result.error) setMessage(result.error.message);
-    else if (mode === 'signup' && !result.data.session) setMessage('Compte créé. Vérifiez votre boîte e-mail pour confirmer votre adresse.');
-    else location.href = '/dashboard';
-    setBusy(false);
-  }
-  return <main className="flex min-h-screen items-center justify-center px-5 py-12"><div className="w-full max-w-md"><Link href="/" className="text-2xl font-black"><span className="text-brand">▥</span> BriefCast</Link><form onSubmit={submit} className="card mt-7 p-8"><p className="eyebrow">ESPACE SÉCURISÉ</p><h1 className="mt-2 text-3xl font-black">{mode==='login'?'Bon retour.':'Créer un compte.'}</h1><p className="muted mt-2 text-sm">{mode==='login'?'Connectez-vous à votre espace de réunions.':'Créez votre espace de travail BriefCast.'}</p><label className="label">Adresse e-mail</label><input className="field mt-2" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} /><label className="label">Mot de passe</label><input className="field mt-2" type="password" minLength={8} autoComplete={mode==='login'?'current-password':'new-password'} required value={password} onChange={e=>setPassword(e.target.value)} />{message&&<p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{message}</p>}<button className="btn mt-6 w-full" disabled={busy}>{busy?'Patientez…':mode==='login'?'Se connecter':'Créer mon compte'}</button><p className="muted mt-5 text-center text-sm">{mode==='login'?'Pas encore de compte ?':'Vous avez déjà un compte ?'} <button type="button" className="font-bold text-brand" onClick={()=>{setMode(mode==='login'?'signup':'login');setMessage('');}}>{mode==='login'?'Créer un compte':'Se connecter'}</button></p></form><p className="muted mt-5 text-center text-xs">En continuant, vous acceptez les conditions d’utilisation et la politique de confidentialité de votre organisation.</p></div></main>;
+  const demo = isDemo();
+  return <LoginForm demo={demo} demoEmail={demo ? DEMO_EMAIL : ''} demoPassword={demo ? DEMO_PASSWORD : ''} />;
 }

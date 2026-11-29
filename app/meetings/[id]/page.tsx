@@ -6,6 +6,8 @@ import { MeetingActions } from '@/components/meeting-actions';
 import { ShareMeeting } from '@/components/share-meeting';
 import { ReprocessMeeting } from '@/components/reprocess-meeting';
 import { ApproveSummary } from '@/components/approve-summary';
+import { whatsappConfigured } from '@/lib/notifications';
+import { isDemo } from '@/lib/demo';
 export default async function MeetingPage({ params }: { params: Promise<{ id: string }> }) {
   const { supabase, user } = await requireUser(); const { id } = await params;
   const { data: meeting } = await supabase.from('meetings').select('*').eq('id', id).eq('user_id', user.id).single();
@@ -21,7 +23,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
     <section className="card mt-5 p-6"><h2 className="text-lg font-black">Actions et engagements</h2><MeetingActions meetingId={meeting.id} actions={actions}/></section>
     {meeting.status==='processed'&&!meeting.reviewed_at&&<ApproveSummary meetingId={meeting.id}/>}
     {meeting.reviewed_at&&<p className="mt-4 text-sm font-semibold text-emerald-700">✓ Synthèse validée le {new Date(meeting.reviewed_at).toLocaleString('fr-FR')}</p>}
-    {meeting.status==='processed'&&meeting.reviewed_at&&<div className="mt-5"><ShareMeeting meetingId={meeting.id} email={user.email || ''}/></div>}
+    {meeting.status==='processed'&&meeting.reviewed_at&&<div className="mt-5"><ShareMeeting meetingId={meeting.id} email={user.email || ''} notice={{ title: meeting.title, summary: meeting.summary, decisions, actions }} whatsappConnector={whatsappConfigured()} demo={isDemo()}/></div>}
     <section className="card mt-5 p-6"><h2 className="font-black">Transcription intégrale</h2><details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-brand">Afficher / masquer la transcription</summary><p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-zinc-600">{meeting.transcript || 'Aucune transcription disponible.'}</p></details></section>
     <p className="muted mt-5 text-xs">La synthèse et les actions générées par IA doivent être relues et validées par un participant avant diffusion ou utilisation comme compte rendu officiel.</p></main>;
 }

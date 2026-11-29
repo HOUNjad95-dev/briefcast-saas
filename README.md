@@ -67,7 +67,7 @@ Ouvrir `http://localhost:3000`, créer un compte, puis importer un enregistremen
 
 ## Diffusion
 - **E-mail :** Resend. Vérifier le domaine expéditeur et les règles anti-spam.
-- **WhatsApp :** retiré (service payant).
+- **WhatsApp :** lien gratuit (wa.me, l’utilisateur envoie lui-même le texte validé) et connecteur Twilio optionnel (payant, inactif tant que les variables TWILIO_* sont absentes).
 - **Slack :** webhook entrant configuré dans le workspace.
 - **Teams :** URL de workflow/webhook Microsoft 365 compatible avec le payload JSON envoyé. Les anciens connecteurs Teams peuvent être retirés par Microsoft ; valider le type exact de workflow du tenant.
 

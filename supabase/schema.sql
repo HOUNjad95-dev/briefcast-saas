@@ -20,6 +20,7 @@ create table if not exists public.meetings (
   processing_error text,
   processed_at timestamptz,
   reviewed_at timestamptz,
+  share_token text unique,
   reviewed_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -33,6 +34,7 @@ alter table public.meetings add column if not exists scheduled_at timestamptz;
 alter table public.meetings add column if not exists processing_error text;
 alter table public.meetings add column if not exists processed_at timestamptz;
 alter table public.meetings add column if not exists reviewed_at timestamptz;
+alter table public.meetings add column if not exists share_token text unique;
 alter table public.meetings add column if not exists reviewed_by uuid references auth.users(id) on delete set null;
 create index if not exists meetings_user_created_idx on public.meetings(user_id, created_at desc);
 create index if not exists meetings_user_status_idx on public.meetings(user_id, status);
@@ -56,7 +58,7 @@ create table if not exists public.meeting_deliveries (
   id uuid primary key default gen_random_uuid(),
   meeting_id uuid not null references public.meetings(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  channel text not null check (channel in ('email','teams','slack')),
+  channel text not null check (channel in ('email','whatsapp','teams','slack')),
   recipient text not null,
   provider text not null,
   provider_message_id text,
