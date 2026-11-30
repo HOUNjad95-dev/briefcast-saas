@@ -106,3 +106,10 @@ main>.card.mt-7,main>section.mt-7,[role=tabpanel]>.mt-7{margin-top:2.75rem}
 @keyframes bc-spin{to{transform:rotate(360deg)}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.step[data-state=run] .dot{animation:none}.run-bar i,.step,.dot,.run .badge{transition:none}}
+
+/* Dessins descriptifs : mouvement doux, désactivé si l'utilisateur préfère moins d'animations. */
+@keyframes bc-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bc-spin{to{transform:rotate(360deg)}}
+.bc-illu{animation:bc-float 5s ease-in-out infinite}
+.bc-spin{animation:bc-spin 1.6s linear infinite}
+@media(prefers-reduced-motion:reduce){.bc-illu,.bc-spin{animation:none!important}}

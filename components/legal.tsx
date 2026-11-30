@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Illu } from '@/components/illu';
 import type { ReactNode } from 'react';
 
 // Adresse de contact publique de l'éditeur (Jaden). Vide tant que l'adresse dédiée n'existe pas.
@@ -10,7 +11,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro: st
   return <main className="mx-auto max-w-3xl px-6 py-16">
     <Link href="/" className="text-sm font-bold text-brand">← BriefCast</Link>
     <nav aria-label="Pages juridiques" className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm"><Link href="/mentions-legales" className="quiet-link">Mentions légales</Link><Link href="/privacy" className="quiet-link">Confidentialité</Link><Link href="/cookies" className="quiet-link">Cookies</Link><Link href="/terms" className="quiet-link">Conditions</Link></nav>
-    <h1 className="mt-6 text-3xl font-black">{title}</h1>
+    <div className="mt-6 flex items-center gap-4"><Illu name={/confidentialit|cookies/i.test(title) ? 'donnees' : /conditions|CGU|utilisation/i.test(title) ? 'securite' : 'preparer'} size={84}/><h1 className="text-3xl font-black">{title}</h1></div>
     <p className="muted mt-3">{intro}</p>
     <p className="muted mt-2 text-xs">Dernière mise à jour : {LEGAL_DATE}. Ce texte décrit ce que fait réellement la démonstration en ligne. Il n’a pas été validé par un juriste.</p>
     <div className="card mt-8 space-y-6 p-6 leading-7">{children}</div>
