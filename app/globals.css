@@ -135,3 +135,9 @@ dialog,.bc-tl-scroll,[role=dialog]{overscroll-behavior:contain}
  .page-in>*{animation:bc-cascade .3s ease-out backwards}
  .page-in>*:nth-child(2){animation-delay:.1s}.page-in>*:nth-child(3){animation-delay:.2s}.page-in>*:nth-child(4){animation-delay:.3s}
  @keyframes bc-cascade{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}}
+/* Transition de carte : la carte d'un compte rendu s'agrandit en 0,4 s sans rebond ; repli au retour. */
+.vt-mcard{view-transition-name:mcard}
+::view-transition-group(mcard){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,0,0,1)}
+::view-transition-old(mcard),::view-transition-new(mcard){height:100%;overflow:clip}
+@media (prefers-reduced-motion:reduce){.vt-mcard{view-transition-name:none}::view-transition-group(root){animation-duration:.15s}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root){animation:morph-out .15s linear both!important}::view-transition-new(root){animation:morph-in .15s linear both!important}}
