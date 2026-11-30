@@ -113,3 +113,10 @@ main>.card.mt-7,main>section.mt-7,[role=tabpanel]>.mt-7{margin-top:2.75rem}
 .bc-illu{animation:bc-float 5s ease-in-out infinite}
 .bc-spin{animation:bc-spin 1.6s linear infinite}
 @media(prefers-reduced-motion:reduce){.bc-illu,.bc-spin{animation:none!important}}
+
+/* Suivi d'étapes : anneau qui tourne sur l'étape en cours, coche qui apparaît sur les étapes terminées. */
+@keyframes bc-pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.bc-pop{animation:bc-pop .45s ease-out both}
+.bc-ring{position:relative}
+.bc-ring::after{content:'';position:absolute;inset:-5px;border-radius:9999px;border:2px solid transparent;border-top-color:var(--gold);animation:bc-spin 1.4s linear infinite}
+@media(prefers-reduced-motion:reduce){.bc-pop,.bc-ring::after{animation:none!important}}

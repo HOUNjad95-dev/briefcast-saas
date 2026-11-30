@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import { aiIsLive, aiLimit } from '@/lib/ai';
 import { LegalPage, H, Contact } from '@/components/legal';
 export const metadata: Metadata = { title: 'Politique de confidentialité · BriefCast (démonstration)' };
 const L = ({ children }: { children: React.ReactNode }) => <li>{children}</li>;
+export const dynamic = 'force-dynamic';
 export default function Page() {
+  const live = aiIsLive();
   return <LegalPage title="Politique de confidentialité" intro="Ce que la démonstration BriefCast collecte réellement, pourquoi, où cela va, combien de temps, et comment exercer vos droits. Droit français et européen (RGPD) et droit du Bénin.">
     <section><H>1. Responsable du traitement</H><p>Jaden HOUNSINOU, personne physique, éditeur de la démonstration (voir Mentions légales). Contact : <Contact />. Il n’a pas désigné de délégué à la protection des données.</p></section>
     <section><H>2. Données réellement traitées</H><ul className="mt-2 list-disc space-y-1 pl-5">
@@ -17,7 +20,7 @@ export default function Page() {
     <p className="mt-2"><b>Ne saisissez aucune donnée réelle ou sensible dans cette démonstration.</b> Elle est faite pour des exemples fictifs.</p></section>
     <section><H>2 bis. Ce qui est réel et ce qui est simulé dans cette démonstration</H><ul className="mt-2 list-disc space-y-1 pl-5">
       <L><b>Réel :</b> enregistrement avec le micro du navigateur, import d’un fichier audio, stockage temporaire en mémoire du serveur, validation humaine, lien de partage révocable, boutons WhatsApp et e-mail qui ouvrent votre propre application, suppression.</L>
-      <L><b>Simulé :</b> la transcription et le résumé. Ils portent la mention [DÉMO] et ne viennent pas de votre audio : aucune IA n’écoute l’enregistrement.</L>
+      {live ? <L><b>IA réelle (gratuite) :</b> la transcription (Whisper) et le résumé (Llama 3.1) sont faits par Cloudflare Workers AI, États-Unis. L’audio importé est envoyé à ce service pour être traité. Seulement des enregistrements fictifs, plafond de {aiLimit()} traitements par jour : au-delà, les textes sont simulés et marqués [DÉMO]. Relecture humaine obligatoire.</L> : <L><b>Simulé :</b> la transcription et le résumé. Ils portent la mention [DÉMO] et ne viennent pas de votre audio : aucune IA n’écoute l’enregistrement.</L>}
       <L><b>Non actif (version complète) :</b> vraie transcription et vrai résumé par IA, envoi automatique d’e-mail, WhatsApp par API, Teams et Slack.</L>
     </ul></section>
     <section><H>3. Pourquoi (finalités) et base légale</H><ul className="mt-2 list-disc space-y-1 pl-5">
@@ -26,7 +29,7 @@ export default function Page() {
       <L>Réponse à vos demandes par e-mail : intérêt légitime, art. 6.1.f.</L>
       <L>Aucune donnée n’est vendue, louée ni utilisée pour la publicité ou pour entraîner une IA.</L>
     </ul></section>
-    <section><H>4. Qui reçoit les données</H><p>Seulement l’hébergeur technique : Render Services, Inc. (États-Unis), qui fait tourner le site, avec un réseau de diffusion Cloudflare placé devant. Il agit comme sous-traitant. Personne d’autre n’a accès aux données de la démonstration. Dans la démonstration, aucune IA externe, aucun service d’e-mail ou de SMS n’est appelé.</p></section>
+    <section><H>4. Qui reçoit les données</H><p>Seulement l’hébergeur technique : Render Services, Inc. (États-Unis), qui fait tourner le site, avec un réseau de diffusion Cloudflare placé devant. Il agit comme sous-traitant. Personne d’autre n’a accès aux données de la démonstration. {live ? 'Dans la démonstration, Cloudflare Workers AI (États-Unis) reçoit l’audio et le texte pour la transcription et le résumé (données fictives uniquement). Aucun service d’e-mail ou de SMS n’est appelé.' : 'Dans la démonstration, aucune IA externe, aucun service d’e-mail ou de SMS n’est appelé.'}</p></section>
     <section><H>5. Transferts hors Union européenne et hors Bénin</H><p>L’hébergeur Render est établi aux États-Unis et cette démonstration tourne sur un serveur de la région « Oregon (US West) ». Render indique s’appuyer sur le Data Privacy Framework UE-États-Unis et sur des clauses contractuelles types dans son accord de traitement. Voir https://render.com/privacy. Pour les visiteurs du Bénin, le code du numérique encadre aussi les transferts hors du pays ; ce point est à confirmer par un juriste.</p></section>
     <section><H>6. Durée de conservation</H><p>Les données de la démonstration restent seulement dans la mémoire du serveur : elles sont effacées à chaque redémarrage, ce qui arrive au moins après une période d’inactivité sur l’hébergement gratuit. Le cookie dure 8 heures. Les journaux techniques de l’hébergeur suivent sa propre durée. Aucun enregistrement n’est écrit sur un disque durable par le site.</p></section>
     <section><H>7. Vos droits</H><p>Vous pouvez demander l’accès, la rectification, l’effacement, la limitation, l’opposition et la portabilité de vos données, et retirer un consentement, en écrivant au contact ci-dessus, ou directement dans l’application, page « Mes données » (export et suppression). Réponse sous un mois. Une copie de pièce d’identité n’est demandée qu’en cas de doute réel. En France : RGPD art. 15 à 22. Au Bénin : droits d’accès, d’opposition, de rectification et de suppression du code du numérique (loi n° 2017-20, modifiée par la loi n° 2020-35).</p>

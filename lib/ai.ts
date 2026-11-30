@@ -5,7 +5,7 @@ import { langLabel } from './languages';
 export const outputSchema = z.object({
   summary: z.string().default(''),
   decisions: z.array(z.string()).default([]),
-  actions: z.array(z.object({ task: z.string(), owner: z.string().nullable().default(null), due_date: z.string().nullable().default(null), status: z.enum(['todo','in_progress','done']).default('todo') })).default([]),
+  actions: z.array(z.object({ task: z.string(), owner: z.string().nullish().transform(v => v ?? null), due_date: z.string().nullish().transform(v => v ?? null), status: z.preprocess(v => (v === 'in_progress' || v === 'done' ? v : 'todo'), z.enum(['todo','in_progress','done'])) })).default([]),
   key_points: z.array(z.string()).default([]),
 });
 export type MeetingOutput = z.infer<typeof outputSchema>;
@@ -51,7 +51,20 @@ export function mergeOutputs(parts: MeetingOutput[]): MeetingOutput {
 
 const SYSTEM = 'Tu es un secrétaire de réunion rigoureux. N’invente aucune information. Distingue les décisions explicites des idées discutées. N’attribue une action, un responsable ou une échéance que si la transcription le permet ; sinon owner et due_date doivent être null. Retourne exclusivement un JSON avec les clés summary (texte), decisions (liste de textes), actions (liste d’objets task, owner, due_date, status), key_points (liste de textes). En français.';
 
-function provider() { return (process.env.AI_PROVIDER || 'demo').toLowerCase(); }
+const realProvider = () => (process.env.AI_PROVIDER || 'demo').toLowerCase();
+// Démonstration publique : plafond d'appels IA par jour (mémoire du serveur), pour ne pas épuiser le quota gratuit.
+const cap = { day: '', n: 0, summaryOk: new Set<string>() };
+export function aiLimit() { return Number(process.env.AI_DEMO_DAILY_LIMIT || 15); }
+function takeSlot(): boolean {
+  if (process.env.DEMO_MODE !== '1') return true;
+  const day = new Date().toISOString().slice(0, 10);
+  if (cap.day !== day) { cap.day = day; cap.n = 0; }
+  if (cap.n >= aiLimit()) return false;
+  cap.n += 1; return true;
+}
+let lastWasReal = false;
+function provider() { return realProvider() === 'demo' || !lastWasReal ? 'demo' : realProvider(); }
+export const aiIsLive = () => realProvider() !== 'demo';
 
 function cfConfig() {
   const account = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -82,7 +95,10 @@ async function hfTranscribe(file: File): Promise<string> {
 }
 
 export async function transcribeAudio(file: File, language: LangCode = 'fr'): Promise<{ text: string }> {
-  if (provider() === 'demo') return { text: `Mode démonstration : aucune transcription réelle (langue choisie : ${langLabel(language)}). Le service IA gratuit n’est pas configuré.` };
+  lastWasReal = false;
+  if (realProvider() !== 'demo' && !takeSlot()) return { text: `Plafond quotidien de la démonstration atteint (${aiLimit()} traitements IA par jour) : transcription simulée. Revenez demain ou utilisez votre propre clé gratuite.` };
+  if (realProvider() !== 'demo') lastWasReal = true;
+  if (realProvider() === 'demo') return { text: `Mode démonstration : aucune transcription réelle (langue choisie : ${langLabel(language)}). Le service IA gratuit n’est pas configuré.` };
   if (language === 'fon') return { text: await hfTranscribe(file) };
   const audio = Buffer.from(await file.arrayBuffer()).toString('base64');
   const result = await cfRun(process.env.AI_TRANSCRIPTION_MODEL || '@cf/openai/whisper-large-v3-turbo', { audio, language: language === 'yo' ? 'yo' : 'fr' });
@@ -91,8 +107,9 @@ export async function transcribeAudio(file: File, language: LangCode = 'fr'): Pr
 
 async function summarizeChunk(text: string, context: Context, part: string): Promise<MeetingOutput> {
   const user = `Contexte de réunion :\nOrdre du jour : ${context.agenda || 'Non fourni'}\nObjectifs : ${context.objectives || 'Non fournis'}\nParticipants : ${context.participants || 'Non fournis'}\n\nAnalyse cette transcription (${part}). Les objectifs ne sont pas des décisions déjà prises. Signale les incertitudes.\n\nTRANSCRIPTION :\n${text}`;
-  const result = await cfRun(process.env.AI_SUMMARY_MODEL || '@cf/meta/llama-3.1-8b-instruct', { messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }], temperature: 0.1, max_tokens: 1500 });
-  const raw = typeof result.response === 'string' ? result.response : JSON.stringify(result.response ?? '');
+  const result = await cfRun(process.env.AI_SUMMARY_MODEL || '@cf/meta/llama-3.1-8b-instruct', { messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }], temperature: 0.1, max_tokens: 1500, response_format: { type: 'json_object' } });
+  const choice = (result.choices as { message?: { content?: string } }[] | undefined)?.[0]?.message?.content;
+  const raw = typeof result.response === 'string' ? result.response : typeof choice === 'string' ? choice : JSON.stringify(result.response ?? '');
   return parseModelJson(raw);
 }
 
