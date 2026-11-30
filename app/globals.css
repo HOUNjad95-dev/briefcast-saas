@@ -118,7 +118,7 @@ main>.card.mt-7,main>section.mt-7,[role=tabpanel]>.mt-7{margin-top:2.75rem}
 @keyframes bc-pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .bc-pop{animation:bc-pop .45s ease-out both}
 .bc-ring{position:relative}
-.bc-ring::after{content:'';position:absolute;inset:-5px;border-radius:9999px;border:2px solid transparent;border-top-color:var(--gold);animation:bc-spin 1.4s linear infinite}
+.bc-ring::after{content:'';position:absolute;inset:-4px;border-radius:9999px;border:2px solid rgba(201,162,39,.25);border-top-color:var(--gold);animation:bc-spin 1.4s linear infinite}
 @media(prefers-reduced-motion:reduce){.bc-pop,.bc-ring::after{animation:none!important}}
 /* Finition inspirée du kit "better" (jakubkrehel/skills, MIT), règles réécrites à la main */
 :root{--shadow-border:0 0 0 1px rgba(0,0,0,.05),0 1px 2px -1px rgba(0,0,0,.06),0 2px 4px 0 rgba(0,0,0,.04);--shadow-border-hover:0 0 0 1px rgba(0,0,0,.07),0 1px 2px -1px rgba(0,0,0,.08),0 2px 4px 0 rgba(0,0,0,.06)}
